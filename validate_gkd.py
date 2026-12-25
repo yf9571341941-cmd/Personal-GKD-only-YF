@@ -22,47 +22,68 @@ dup_global = [n for n, count in collections.Counter(global_names).items() if cou
 if dup_global:
     err.append(f"全局同名规则组: {dup_global}")
 
-# 2. 组内 key 唯一 + preKeys 可解析
+# 2. 应用内 key 唯一 + preKeys 可解析
+# GKD preKeys 可以引用同一应用的其他规则组，因此必须按整个应用的 key 空间校验，
+# 不能只在当前规则组内查找。与 merge_gkd.py 的 sanitize_dangling_prekeys 保持一致。
 bad_prekey = 0
 for a in apps:
     gkeys = [g["key"] for g in a["groups"]]
     if len(gkeys) != len(set(gkeys)):
         err.append(f"规则组 key 重复: {a['id']}")
+
+    app_rule_keys = []
     for g in a["groups"]:
         rkeys = [r.get("key") if isinstance(r, dict) else None for r in g["rules"]]
         rkeys = [k for k in rkeys if k is not None]
         if len(rkeys) != len(set(rkeys)):
-            err.append(f"规则 key 重复: {a['id']}/{g['name']}")
-        valid = set(rkeys)
+            err.append(f"规则组内规则 key 重复: {a['id']}/{g['name']}")
+        app_rule_keys.extend(rkeys)
+
+    if len(app_rule_keys) != len(set(app_rule_keys)):
+        err.append(f"应用内跨规则组规则 key 重复: {a['id']}")
+
+    valid = set(app_rule_keys)
+    for g in a["groups"]:
         for r in g["rules"]:
             if isinstance(r, dict) and "preKeys" in r:
                 pk = r["preKeys"]
                 pk = [pk] if isinstance(pk, int) else pk
+                if not isinstance(pk, list) or not all(isinstance(x, int) for x in pk):
+                    err.append(f"preKeys 格式无效: {a['id']}/{g['name']}")
+                    continue
                 miss = [p for p in pk if p not in valid]
                 if miss:
                     bad_prekey += 1
-                    if bad_prekey <= 3:
+                    if bad_prekey <= 10:
                         err.append(f"preKeys 指向不存在: {a['id']}/{g['name']} -> {miss}")
 
-# 全局规则组也执行相同的 key / preKeys 检查，避免只验证应用规则。
+# 全局规则的 preKeys 按全局规则 key 空间校验。
 global_groups = d.get("globalGroups", [])
 global_gkeys = [g.get("key") for g in global_groups]
 if len(global_gkeys) != len(set(global_gkeys)):
     err.append("全局规则组 key 重复")
+global_rule_keys = []
 for g in global_groups:
     rkeys = [r.get("key") if isinstance(r, dict) else None for r in g.get("rules", [])]
     rkeys = [k for k in rkeys if k is not None]
     if len(rkeys) != len(set(rkeys)):
-        err.append(f"全局规则 key 重复: {g.get('name')}")
-    valid = set(rkeys)
+        err.append(f"全局规则组内规则 key 重复: {g.get('name')}")
+    global_rule_keys.extend(rkeys)
+if len(global_rule_keys) != len(set(global_rule_keys)):
+    err.append("全局跨规则组规则 key 重复")
+global_valid = set(global_rule_keys)
+for g in global_groups:
     for r in g.get("rules", []):
         if isinstance(r, dict) and "preKeys" in r:
             pk = r["preKeys"]
             pk = [pk] if isinstance(pk, int) else pk
-            miss = [p for p in pk if p not in valid]
+            if not isinstance(pk, list) or not all(isinstance(x, int) for x in pk):
+                err.append(f"全局 preKeys 格式无效: {g.get('name')}")
+                continue
+            miss = [p for p in pk if p not in global_valid]
             if miss:
                 bad_prekey += 1
-                if bad_prekey <= 3:
+                if bad_prekey <= 10:
                     err.append(f"全局 preKeys 指向不存在: {g.get('name')} -> {miss}")
 
 # 3. 每条规则都必须有触发条件
