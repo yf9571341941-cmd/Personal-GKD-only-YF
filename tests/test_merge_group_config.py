@@ -252,3 +252,18 @@ class RuleDependencySafetyTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CrossGroupKeyAllocationRegressionTest(unittest.TestCase):
+    def test_key_already_used_by_previous_group_is_remapped(self):
+        stats = collections.Counter()
+        app_used = {0}
+        merged = merge_rules(
+            [("oklazeno", [{"key": 0, "matches": "[text=\\"second group\\"]"}])],
+            stats,
+            "rule",
+            used=app_used,
+        )
+        self.assertEqual(len(merged), 1)
+        self.assertNotEqual(merged[0]["key"], 0)
+        self.assertEqual(len(app_used), 2)
