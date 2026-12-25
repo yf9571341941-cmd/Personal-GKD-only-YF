@@ -267,3 +267,22 @@ class CrossGroupKeyAllocationRegressionTest(unittest.TestCase):
         self.assertEqual(len(merged), 1)
         self.assertNotEqual(merged[0]["key"], 0)
         self.assertEqual(len(app_used), 2)
+
+    def test_global_group_keys_share_one_unique_key_space(self):
+        stats = Counter()
+        global_used = set()
+        first = merge_rules(
+            [("oklazeno", [{"key": 0, "matches": "[text=\\"first global group\\"]"}])],
+            stats,
+            "grule",
+            used=global_used,
+        )
+        second = merge_rules(
+            [("oklazeno", [{"key": 0, "matches": "[text=\\"second global group\\"]"}])],
+            stats,
+            "grule",
+            used=global_used,
+        )
+        self.assertEqual(first[0]["key"], 0)
+        self.assertNotEqual(second[0]["key"], 0)
+        self.assertEqual(len(global_used), 2)
