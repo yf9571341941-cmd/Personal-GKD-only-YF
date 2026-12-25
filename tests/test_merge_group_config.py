@@ -256,7 +256,7 @@ if __name__ == "__main__":
 
 class CrossGroupKeyAllocationRegressionTest(unittest.TestCase):
     def test_key_already_used_by_previous_group_is_remapped(self):
-        stats = collections.Counter()
+        stats = Counter()
         app_used = {0}
         merged = merge_rules(
             [("oklazeno", [{"key": 0, "matches": "[text=\\"second group\\"]"}])],
