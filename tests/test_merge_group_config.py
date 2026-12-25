@@ -259,7 +259,7 @@ class CrossGroupKeyAllocationRegressionTest(unittest.TestCase):
         stats = Counter()
         app_used = {0}
         merged = merge_rules(
-            [("oklazeno", [{"key": 0, "matches": "[text=\\"second group\\"]"}])],
+            [("oklazeno", [{"key": 0, "matches": '[text="second group"]'}])],
             stats,
             "rule",
             used=app_used,
@@ -272,13 +272,13 @@ class CrossGroupKeyAllocationRegressionTest(unittest.TestCase):
         stats = Counter()
         global_used = set()
         first = merge_rules(
-            [("oklazeno", [{"key": 0, "matches": "[text=\\"first global group\\"]"}])],
+            [("oklazeno", [{"key": 0, "matches": '[text="first global group"]'}])],
             stats,
             "grule",
             used=global_used,
         )
         second = merge_rules(
-            [("oklazeno", [{"key": 0, "matches": "[text=\\"second global group\\"]"}])],
+            [("oklazeno", [{"key": 0, "matches": '[text="second global group"]'}])],
             stats,
             "grule",
             used=global_used,
