@@ -49,7 +49,6 @@ for (const app of apps) {
     groupKeys.add(group.key);
 
     const ruleKeys = new Set();
-    const fingerprints = new Set();
     let nextRuleKey = 0;
     for (const rule of group.rules) {
       if (!rule || typeof rule !== 'object' || Array.isArray(rule)) {
@@ -60,9 +59,6 @@ for (const app of apps) {
         return typeof value === 'string' || (Array.isArray(value) && value.length > 0 && value.every(x => typeof x === 'string'));
       });
       if (!hasSelector) throw new Error('规则缺少有效选择器 matches/anyMatches/allMatches: ' + app.id + '/' + group.name);
-      const fingerprint = ruleFingerprint(rule);
-      if (fingerprints.has(fingerprint)) throw new Error('规则组内存在重复规则: ' + app.id + '/' + group.name);
-      fingerprints.add(fingerprint);
       if (!Number.isInteger(rule.key) || rule.key < 0 || ruleKeys.has(rule.key)) {
         while (ruleKeys.has(nextRuleKey)) nextRuleKey++;
         rule.key = nextRuleKey++;
