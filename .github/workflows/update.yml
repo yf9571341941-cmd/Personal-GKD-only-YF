@@ -1,17 +1,15 @@
-name: Build Clean GKD Subscription
+name: Build Standalone GKD Subscription
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: "17 2 * * *"
 
 permissions:
   contents: write
 
 concurrency:
-  group: clean-gkd-subscription
+  group: standalone-gkd-subscription
   cancel-in-progress: false
 
 jobs:
@@ -20,51 +18,36 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install validators
-        run: |
-          pip install json5
-          npm install --no-save --package-lock=false @gkd-kit/selector@0.6.1 json5@2.2.3
-      - name: Download exact upstream subscription
-        run: |
-          set -euo pipefail
-          mkdir -p gkd
-          curl -fL --retry 3 --retry-delay 2 \
-            https://cdn.jsdelivr.net/gh/oklazeno/gkd-subscription@main/gkd.json5 \
-            -o gkd/oklazeno.json5
-          test -s gkd/oklazeno.json5
-      - name: Build clean subscription
+      - name: Install local validators
+        run: npm install --no-save --package-lock=false @gkd-kit/selector@0.6.1 json5@2.2.3
+      - name: Build from repository snapshot only
         run: node build_clean.mjs
-      - name: Validate upstream selectors
+      - name: Validate selectors
         run: node validate_selectors.mjs
       - name: Upload validated candidate
         uses: actions/upload-artifact@v4
         with:
-          name: clean-gkd-subscription-candidate
+          name: standalone-gkd-subscription-candidate
           path: |
             dist/gkd.json5
             dist/gkd.version.json5
             dist/selector-validation-report.json
           if-no-files-found: error
-      - name: Publish clean subscription
-        if: github.event_name != 'pull_request'
+      - name: Publish standalone subscription
         run: |
           set -euo pipefail
           if [[ -n "$(git status --porcelain dist/)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A dist/
-            git commit -m "chore: publish clean upstream GKD subscription"
+            git commit -m "chore: publish standalone GKD subscription"
             git fetch origin main
             git rebase origin/main
             git push
           else
-            echo "Clean upstream subscription is already up to date."
+            echo "Standalone subscription is already up to date."
           fi
