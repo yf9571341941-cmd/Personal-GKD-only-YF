@@ -1,17 +1,8 @@
-name: Build Personal GKD Subscription
+name: Build Clean GKD Subscription
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-    paths:
-      - 'merge_gkd.py'
-      - 'validate_gkd.py'
-      - 'validate_selectors.mjs'
-      - 'tests/**'
-      - '.github/workflows/update.yml'
-      - 'custom/gkd.json5'
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * *"
@@ -20,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: personal-gkd-subscription
+  group: clean-gkd-subscription
   cancel-in-progress: false
 
 jobs:
@@ -41,8 +32,7 @@ jobs:
         run: |
           pip install json5
           npm install --no-save --package-lock=false @gkd-kit/selector@0.6.1 json5@2.2.3
-      - name: Download upstream subscription
-        shell: bash
+      - name: Download exact upstream subscription
         run: |
           set -euo pipefail
           mkdir -p gkd
@@ -50,30 +40,20 @@ jobs:
             https://cdn.jsdelivr.net/gh/oklazeno/gkd-subscription@main/gkd.json5 \
             -o gkd/oklazeno.json5
           test -s gkd/oklazeno.json5
-      - name: Prepare protected personal rules
-        run: |
-          set -euo pipefail
-          mkdir -p gkd
-          test -s custom/gkd.json5
-          cp custom/gkd.json5 gkd/custom.json5
-      - name: Test merge safety
-        run: python -m unittest discover -s tests -v
-      - name: Merge subscription
-        run: python merge_gkd.py
-      - name: Validate selectors
+      - name: Build clean subscription
+        run: python build_clean.py
+      - name: Validate upstream selectors
         run: node validate_selectors.mjs
-      - name: Validate subscription structure
-        run: python validate_gkd.py
       - name: Upload validated candidate
         uses: actions/upload-artifact@v4
         with:
-          name: personal-gkd-subscription-candidate
+          name: clean-gkd-subscription-candidate
           path: |
             dist/gkd.json5
             dist/gkd.version.json5
             dist/selector-validation-report.json
           if-no-files-found: error
-      - name: Publish validated subscription
+      - name: Publish clean subscription
         if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
@@ -81,10 +61,10 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A dist/
-            git commit -m "chore: publish personal GKD subscription"
+            git commit -m "chore: publish clean upstream GKD subscription"
             git fetch origin main
             git rebase origin/main
             git push
           else
-            echo "Published subscription is already up to date."
+            echo "Clean upstream subscription is already up to date."
           fi
