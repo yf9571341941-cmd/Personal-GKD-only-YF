@@ -130,8 +130,15 @@
               "action": "click",
               "snapshotUrls": "https://i.gkd.li/i/1797926331480",
               "key": 7
+            },
+            {
+              "matches": "@View[clickable=true][visibleToUser=true][longClickable=false][left=974][top=836][right=1088][bottom=950]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798234652198",
+              "key": 8
             }
-          ]
+          ],
+          "key": 0
         }
       ]
     },
