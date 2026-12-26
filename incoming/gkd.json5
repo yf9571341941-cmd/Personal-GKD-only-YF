@@ -71,6 +71,50 @@
           "desc": "由 GKD 快照管理器依据用户导入的真实快照生成；提交前由用户确认。"
         }
       ]
+    },
+    {
+      "id": "com.cn21.ecloud",
+      "name": "天翼云盘",
+      "groups": [
+        {
+          "key": 0,
+          "name": "全屏广告-首页弹窗广告",
+          "fastQuery": true,
+          "matchTime": 10000,
+          "actionMaximum": 1,
+          "resetMatch": "app",
+          "rules": [
+            {
+              "matches": "@ImageView[id=\"iv_home_popup_close\"]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798285045111",
+              "key": 0
+            }
+          ],
+          "enable": true,
+          "desc": "由 GKD 快照管理器依据用户导入的真实快照生成；提交前由用户确认。"
+        }
+      ]
+    },
+    {
+      "id": "com.youku.phone",
+      "name": "优酷视频",
+      "groups": [
+        {
+          "key": 2,
+          "name": "局部广告-卡片广告",
+          "desc": "点击关闭",
+          "rules": [
+            {
+              "matches": "@ImageView[id=\"home_fragment_ad_close\"]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798286639835",
+              "key": 3
+            }
+          ],
+          "enable": true
+        }
+      ]
     }
   ]
 }
