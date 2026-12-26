@@ -28,15 +28,23 @@ output.author = '专属订阅';
 
 const previousPath = 'dist/gkd.json5';
 let previousVersion = Number(snapshot.version ?? 1);
+if (fs.existsSync('dist/gkd.version.json5')) {
+  try {
+    const versionMeta = JSON5.parse(fs.readFileSync('dist/gkd.version.json5', 'utf8'));
+    if (versionMeta.id === 957135 && Number.isSafeInteger(Number(versionMeta.version))) previousVersion = Number(versionMeta.version);
+  } catch { /* ignore malformed metadata; retain snapshot version */ }
+}
 let previousPayload = null;
 if (fs.existsSync(previousPath)) {
-  const previous = JSON5.parse(fs.readFileSync(previousPath, 'utf8'));
-  previousVersion = Number(previous.version ?? previousVersion);
-  previousPayload = {
-    categories: previous.categories ?? [],
-    globalGroups: previous.globalGroups ?? [],
-    apps: previous.apps ?? []
-  };
+  try {
+    const previous = JSON5.parse(fs.readFileSync(previousPath, 'utf8'));
+    previousVersion = Math.max(previousVersion, Number(previous.version ?? previousVersion));
+    previousPayload = {
+      categories: previous.categories ?? [],
+      globalGroups: previous.globalGroups ?? [],
+      apps: previous.apps ?? []
+    };
+  } catch { /* malformed prior candidate is not a valid baseline */ }
 }
 if (!Number.isSafeInteger(previousVersion) || previousVersion < 1) {
   throw new Error('当前已发布订阅版本号无效');
