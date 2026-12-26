@@ -41,7 +41,7 @@ jobs:
             -o gkd/oklazeno.json5
           test -s gkd/oklazeno.json5
       - name: Build clean subscription
-        run: python build_clean.py
+        run: node build_clean.mjs
       - name: Validate upstream selectors
         run: node validate_selectors.mjs
       - name: Upload validated candidate
