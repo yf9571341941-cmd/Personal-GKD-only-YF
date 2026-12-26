@@ -40,7 +40,7 @@ const managementRuleFingerprint = rule => {
   } else value = { invalid_rule: rule };
   return crypto.createHash('sha256').update(canonical(value), 'utf8').digest('hex');
 };
-const pairKey = (appId, groupName) => appId + '\\u0000' + groupName;
+const pairKey = (appId, groupName) => appId + '\u0000' + groupName;
 const tripleKey = (appId, groupName, fingerprint) => pairKey(appId, groupName) + '\\u0000' + fingerprint;
 const excludedApps = new Set(exclusions.excludedApps ?? []);
 const deletedApps = new Set(exclusions.deletedApps ?? []);
@@ -243,7 +243,7 @@ for (const app of source.apps) {
   }
 
   // Apply fingerprint-guarded selector repairs. Repeated builds are idempotent.
-  const boundsPattern = /\\[bounds\\s*=\\s*["'](-?\\d+)\\s*,\\s*(-?\\d+)\\s*,\\s*(-?\\d+)\\s*,\\s*(-?\\d+)["']\\]/g;
+  const boundsPattern = /\[bounds\s*=\s*["'](-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)["']\]/g;
   const repairValue = value => typeof value === 'string'
     ? value.replace(boundsPattern, (_, l, t, r, b) => `[left=${l}][top=${t}][right=${r}][bottom=${b}]`)
     : Array.isArray(value) ? value.map(repairValue) : value;
@@ -340,8 +340,8 @@ source.checkUpdateUrl = base + 'gkd.version.json5';
 source.supportUri = 'https://github.com/yf9571341941-cmd/Personal-GKD-only-YF/issues';
 
 fs.mkdirSync('dist', { recursive: true });
-fs.writeFileSync('dist/gkd.json5', JSON.stringify(source) + '\\n');
-fs.writeFileSync('dist/gkd.version.json5', JSON.stringify({ id: 957134, version }) + '\\n');
+fs.writeFileSync('dist/gkd.json5', JSON.stringify(source) + '\n');
+fs.writeFileSync('dist/gkd.version.json5', JSON.stringify({ id: 957134, version }) + '\n');
 const published = JSON5.parse(fs.readFileSync('dist/gkd.json5', 'utf8'));
 for (const field of ['categories', 'globalGroups', 'apps']) {
   if (canonical(published[field]) !== canonical(source[field])) throw new Error('Published rule content differs from candidate: ' + field);
