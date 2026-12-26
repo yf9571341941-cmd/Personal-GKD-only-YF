@@ -1,1 +1,24 @@
-{"apps":[]}
+{
+  "apps": [
+    {
+      "id": "com.cmcm.cfwallpaper",
+      "name": "元气桌面壁纸",
+      "groups": [
+        {
+          "key": 0,
+          "name": "全屏广告-弹窗广告点击关闭",
+          "enable": true,
+          "desc": "由 GKD 快照管理器依据用户导入的真实快照生成；提交前由用户确认。",
+          "rules": [
+            {
+              "matches": "@View[clickable=true][visibleToUser=true][longClickable=false][left=974][top=836][right=1088][bottom=950]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798234652198",
+              "key": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
