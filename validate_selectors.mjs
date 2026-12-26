@@ -57,7 +57,8 @@ function validateRule(rule, context) {
 
 function validateGroups(groups, owner) {
   for (const group of groups ?? []) {
-    for (const rule of group.rules ?? []) {
+    const rules = Array.isArray(group.rules) ? group.rules : (group.rules == null ? [] : [group.rules]);
+    for (const rule of rules) {
       const context = {
         owner,
         group: group.name ?? '未命名规则组',
