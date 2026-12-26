@@ -110,6 +110,12 @@
               "action": "click",
               "snapshotUrls": "https://i.gkd.li/i/1798286639835",
               "key": 3
+            },
+            {
+              "matches": "@ImageView[id=\"closeView\"]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798293293062",
+              "key": 4
             }
           ],
           "enable": true
