@@ -37,6 +37,8 @@ jobs:
             dist/gkd.version.json5
             dist/selector-validation-report.json
           if-no-files-found: error
+      - name: Remove transient validation report from tracked output
+        run: rm -f dist/selector-validation-report.json
       - name: Publish standalone subscription
         run: |
           set -euo pipefail
