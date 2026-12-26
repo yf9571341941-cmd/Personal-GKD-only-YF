@@ -302,11 +302,14 @@ source.apps = source.apps.filter(app => !app.__omitFromSubscription);
 for (const app of source.apps) {
   const groupKeys = app.groups.map(group => group.key).filter(Number.isInteger);
   if (new Set(groupKeys).size !== groupKeys.length) throw new Error(`规则组 key 重复: ${app.id}`);
-  const ruleKeys = [];
-  for (const group of app.groups) for (const rule of asRules(group.rules)) {
-    if (rule && typeof rule === 'object' && Number.isInteger(rule.key)) ruleKeys.push(rule.key);
+  for (const group of app.groups) {
+    const ruleKeys = asRules(group.rules)
+      .filter(rule => rule && typeof rule === 'object' && Number.isInteger(rule.key))
+      .map(rule => rule.key);
+    if (new Set(ruleKeys).size !== ruleKeys.length) {
+      throw new Error(`规则组内规则 key 重复: ${app.id}/${group.name}`);
+    }
   }
-  if (new Set(ruleKeys).size !== ruleKeys.length) throw new Error(`应用内规则 key 重复: ${app.id}`);
 }
 
 const previousPath = 'dist/gkd.json5';
