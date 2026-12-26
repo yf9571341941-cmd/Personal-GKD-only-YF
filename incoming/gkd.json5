@@ -21,6 +21,12 @@
               "action": "click",
               "snapshotUrls": "https://i.gkd.li/i/1798251204972",
               "key": 1
+            },
+            {
+              "matches": "@View[clickable=true][visibleToUser=true][longClickable=false][left=922][top=883][right=1055][bottom=1017]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798321423410",
+              "key": 2
             }
           ]
         }
