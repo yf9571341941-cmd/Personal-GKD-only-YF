@@ -137,8 +137,8 @@ source.checkUpdateUrl = base + 'gkd.version.json5';
 source.supportUri = 'https://github.com/yf9571341941-cmd/Personal-GKD-only-YF/issues';
 
 fs.mkdirSync('dist', { recursive: true });
-fs.writeFileSync('dist/gkd.json5', JSON.stringify(source) + '\\n');
-fs.writeFileSync('dist/gkd.version.json5', JSON.stringify({ id: 957134, version }) + '\\n');
+fs.writeFileSync('dist/gkd.json5', JSON.stringify(source) + '\n');
+fs.writeFileSync('dist/gkd.version.json5', JSON.stringify({ id: 957134, version }) + '\n');
 
 const published = JSON5.parse(fs.readFileSync('dist/gkd.json5', 'utf8'));
 for (const field of ['categories', 'globalGroups', 'apps']) {
