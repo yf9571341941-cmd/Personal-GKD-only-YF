@@ -85,10 +85,12 @@
           "resetMatch": "app",
           "rules": [
             {
-              "matches": "@ImageView[id=\"iv_home_popup_close\"]",
+              "matches": "@ImageView[vid=\"iv_home_popup_close\"][clickable=true]",
               "action": "click",
-              "snapshotUrls": "https://i.gkd.li/i/1798285045111",
-              "key": 0
+              "snapshotUrls": "https://i.gkd.li/i/1798316182926",
+              "key": 0,
+              "name": "点击底部 X 关闭广告弹窗",
+              "activityIds": "com.cn21.ecloud.activity.agent.AgentContainerActivity"
             }
           ],
           "enable": true,
