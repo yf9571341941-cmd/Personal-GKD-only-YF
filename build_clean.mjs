@@ -1,10 +1,9 @@
 import fs from 'node:fs';
 import JSON5 from 'json5';
 
-// Restore the repository's own complete snapshot as the published subscription.
-// custom/gkd.json5 is intentionally NOT merged: it currently contains 15 unrelated
-// APP entries that were mistakenly published as the entire subscription.
-// Keep that file untouched as a recoverable record; source/gkd.json5 is authoritative.
+// The repository snapshot is the immutable base. Only the isolated incoming
+// file is eligible for future APP uploads. The legacy custom/gkd.json5 file is
+// deliberately excluded because it contains unrelated historical entries.
 const snapshot = JSON5.parse(fs.readFileSync('source/gkd.json5', 'utf8'));
 if (!Array.isArray(snapshot.apps) || snapshot.apps.length < 1000) {
   throw new Error('原始完整快照校验失败：APP 数量不足，停止发布');
@@ -26,13 +25,70 @@ output.id = 957135;
 output.name = '专属订阅';
 output.author = '专属订阅';
 
+// Merge only fresh APP uploads. Never read custom/gkd.json5 here.
+const incomingPath = 'incoming/gkd.json5';
+let incoming = { apps: [] };
+if (fs.existsSync(incomingPath)) {
+  incoming = JSON5.parse(fs.readFileSync(incomingPath, 'utf8'));
+}
+if (!incoming || !Array.isArray(incoming.apps)) {
+  throw new Error('incoming/gkd.json5 格式无效，停止发布');
+}
+for (const incomingApp of incoming.apps) {
+  if (!incomingApp || typeof incomingApp.id !== 'string' || !incomingApp.id.trim() ||
+      !Array.isArray(incomingApp.groups)) {
+    throw new Error('上传规则缺少有效 APP ID 或 groups，停止发布');
+  }
+  let targetApp = output.apps.find(app => app.id === incomingApp.id);
+  if (!targetApp) {
+    targetApp = { id: incomingApp.id, name: incomingApp.name || incomingApp.id, groups: [] };
+    output.apps.push(targetApp);
+  }
+  if (!Array.isArray(targetApp.groups)) targetApp.groups = [];
+  const usedKeys = new Set();
+  for (const group of targetApp.groups) {
+    for (const rule of group.rules || []) {
+      if (Number.isInteger(rule.key)) usedKeys.add(rule.key);
+    }
+  }
+  let nextKey = usedKeys.size ? Math.max(...usedKeys) + 1 : 0;
+  for (const incomingGroup of incomingApp.groups) {
+    if (!incomingGroup || typeof incomingGroup.name !== 'string' ||
+        !Array.isArray(incomingGroup.rules)) {
+      throw new Error(`APP ${incomingApp.id} 存在无效规则组，停止发布`);
+    }
+    let targetGroup = targetApp.groups.find(group => group.name === incomingGroup.name);
+    if (!targetGroup) {
+      targetGroup = clone(incomingGroup);
+      targetGroup.rules = [];
+      targetApp.groups.push(targetGroup);
+    }
+    if (!Array.isArray(targetGroup.rules)) targetGroup.rules = [];
+    for (const incomingRule of incomingGroup.rules) {
+      if (!incomingRule || typeof incomingRule !== 'object' || !incomingRule.matches) {
+        throw new Error(`APP ${incomingApp.id} / ${incomingGroup.name} 存在无效规则，停止发布`);
+      }
+      const duplicate = targetGroup.rules.some(rule =>
+        canonical(rule.matches) === canonical(incomingRule.matches) &&
+        (rule.action || 'click') === (incomingRule.action || 'click')
+      );
+      if (duplicate) continue;
+      const rule = clone(incomingRule);
+      while (usedKeys.has(nextKey)) nextKey++;
+      rule.key = nextKey;
+      usedKeys.add(nextKey++);
+      targetGroup.rules.push(rule);
+    }
+  }
+}
+
 const previousPath = 'dist/gkd.json5';
 let previousVersion = Number(snapshot.version ?? 1);
 if (fs.existsSync('dist/gkd.version.json5')) {
   try {
     const versionMeta = JSON5.parse(fs.readFileSync('dist/gkd.version.json5', 'utf8'));
     if (versionMeta.id === 957135 && Number.isSafeInteger(Number(versionMeta.version))) previousVersion = Number(versionMeta.version);
-  } catch { /* ignore malformed metadata; retain snapshot version */ }
+  } catch { /* retain snapshot version as fallback */ }
 }
 let previousPayload = null;
 if (fs.existsSync(previousPath)) {
@@ -65,17 +121,17 @@ output.checkUpdateUrl = base + 'gkd.version.json5';
 output.supportUri = 'https://github.com/yf9571341941-cmd/Personal-GKD-only-YF/issues';
 
 fs.mkdirSync('dist', { recursive: true });
-fs.writeFileSync('dist/gkd.json5', JSON.stringify(output) + '\n');
-fs.writeFileSync('dist/gkd.version.json5', JSON.stringify({ id: 957135, version }) + '\n');
+fs.writeFileSync('dist/gkd.json5', JSON.stringify(output) + '\\n');
+fs.writeFileSync('dist/gkd.version.json5', JSON.stringify({ id: 957135, version }) + '\\n');
 
 const published = JSON5.parse(fs.readFileSync('dist/gkd.json5', 'utf8'));
-if (canonical(published.apps) !== canonical(snapshot.apps) ||
+if (canonical(published.apps) !== canonical(output.apps) ||
     canonical(published.categories) !== canonical(snapshot.categories) ||
     canonical(published.globalGroups) !== canonical(snapshot.globalGroups)) {
-  throw new Error('发布文件与仓库原始完整快照不一致');
+  throw new Error('发布文件结构核验失败');
 }
 const appGroups = output.apps.reduce((n, app) => n + (app.groups?.length ?? 0), 0);
 const appRules = output.apps.reduce((n, app) => n + (app.groups ?? [])
   .reduce((m, group) => m + (group.rules?.length ?? 0), 0), 0);
 const globalRules = output.globalGroups.reduce((n, group) => n + (group.rules?.length ?? 0), 0);
-console.log(`Full snapshot restore passed: apps=${output.apps.length}, appGroups=${appGroups}, appRules=${appRules}, globalGroups=${output.globalGroups.length}, globalRules=${globalRules}, version=${version}, rulesChanged=${rulesChanged}`);
+console.log(`Full snapshot + isolated incoming passed: apps=${output.apps.length}, appGroups=${appGroups}, appRules=${appRules}, globalGroups=${output.globalGroups.length}, globalRules=${globalRules}, version=${version}, rulesChanged=${rulesChanged}`);
