@@ -67,14 +67,36 @@
           "fastQuery": true,
           "rules": [
             {
+              "name": "关闭2026年度听歌报告弹窗",
+              "activityIds": "com.netease.cloudmusic.music.biz.rn.activity.MainProcessRNActivity",
               "matches": "@ViewGroup[clickable=true][visibleToUser=true][longClickable=false][left=1025][top=1470][right=1109][bottom=1554]",
               "action": "click",
-              "snapshotUrls": "https://i.gkd.li/i/1798252318394",
-              "key": 91
+              "snapshotUrls": "https://i.gkd.li/i/1798408817678"
+            },
+            {
+              "name": "关闭成长值弹窗",
+              "activityIds": "com.netease.cloudmusic.music.biz.rn.activity.MainProcessRNActivity",
+              "matches": "@ViewGroup[clickable=true][visibleToUser=true][longClickable=false][left=1064][top=753][right=1148][bottom=837]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798408826202"
             }
           ],
           "enable": true,
           "desc": "由 GKD 快照管理器依据用户导入的真实快照生成；提交前由用户确认。"
+        },
+        {
+          "name": "功能类-消息点清空",
+          "enable": true,
+          "desc": "自动点击消息提醒弹窗中的「清空」按钮。",
+          "rules": [
+            {
+              "name": "清空新消息提醒",
+              "activityIds": "com.netease.cloudmusic.messagecenter.MessageCenterActivity",
+              "matches": "@TextView[id=\"com.netease.cloudmusic:id/tvOK\"][text=\"清空\"][clickable=true][visibleToUser=true]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798408768536"
+            }
+          ]
         }
       ]
     },
