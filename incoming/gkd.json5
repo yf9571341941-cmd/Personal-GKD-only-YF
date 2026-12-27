@@ -129,6 +129,27 @@
           "enable": true
         }
       ]
+    },
+    {
+      "id": "com.jingyao.easybike",
+      "name": "哈啰",
+      "groups": [
+        {
+          "key": 4,
+          "name": "全屏广告-弹窗广告",
+          "enable": true,
+          "desc": "由规则添加 APP 根据用户确认的 GKD 快照生成。",
+          "rules": [
+            {
+              "matches": "@ImageView[id=\"com.jingyao.easybike:id/dialogCloseView\"]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798373758822",
+              "key": 0,
+              "name": "弹窗广告"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
