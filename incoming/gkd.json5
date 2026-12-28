@@ -173,6 +173,36 @@
           ]
         }
       ]
+    },
+    {
+      "id": "com.coolapk.market",
+      "name": "酷安",
+      "groups": [
+        {
+          "key": 0,
+          "name": "开屏广告",
+          "enable": true,
+          "desc": "关闭酷安开屏广告右上角的跳过按钮",
+          "matchTime": 10000,
+          "actionMaximum": 1,
+          "resetMatch": "app",
+          "rules": [
+            {
+              "key": 3,
+              "name": "点击右上角跳过按钮",
+              "activityIds": "com.coolapk.market.view.main.MainActivity",
+              "matches": "FrameLayout[id=\"com.coolapk.market:id/main_splash_ad\"]",
+              "matchRoot": true,
+              "action": "clickCenter",
+              "position": {
+                "x": "screenWidth*0.931",
+                "y": "screenHeight*0.144"
+              },
+              "snapshotUrls": "https://i.gkd.li/i/1798496067161"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
