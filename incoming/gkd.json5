@@ -195,8 +195,8 @@
               "matchRoot": true,
               "action": "clickCenter",
               "position": {
-                "x": "screenWidth*0.931",
-                "y": "screenHeight*0.144"
+                "x": "screenWidth*0.9025",
+                "y": "screenHeight*0.155"
               },
               "snapshotUrls": "https://i.gkd.li/i/1798496067161"
             }
