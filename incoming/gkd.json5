@@ -203,6 +203,26 @@
           ]
         }
       ]
+    },
+    {
+      "id": "com.ct.client",
+      "name": "中国电信",
+      "groups": [
+        {
+          "key": 12,
+          "name": "权限提示-消息-开启消息通知",
+          "desc": "点击开启推送通知弹窗中的「暂不」",
+          "rules": [
+            {
+              "name": "点击暂不关闭开启推送通知弹窗",
+              "activityIds": "com.ct.client.selfservice5.activity.MealAllowanceActivityBlue",
+              "matches": "TextView[id=\"com.ct.client:id/tvLeft\"][text=\"暂不\"][clickable=true][visibleToUser=true]",
+              "action": "click",
+              "snapshotUrls": "https://i.gkd.li/i/1798510874299"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
