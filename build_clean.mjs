@@ -63,7 +63,16 @@ for (const incomingApp of incoming.apps) {
       targetGroup.rules = [];
       targetApp.groups.push(targetGroup);
     }
-    if (!Array.isArray(targetGroup.rules)) targetGroup.rules = [];
+    if (typeof targetGroup.rules === 'string') {
+      // Preserve legacy single-selector groups when appending new rules.
+      const legacyRule = { matches: targetGroup.rules };
+      for (const field of ['snapshotUrls', 'exampleUrls', 'excludeMatches', 'excludeSnapshotUrls']) {
+        if (targetGroup[field] !== undefined) legacyRule[field] = clone(targetGroup[field]);
+      }
+      targetGroup.rules = [legacyRule];
+    } else if (!Array.isArray(targetGroup.rules)) {
+      targetGroup.rules = [];
+    }
     for (const incomingRule of incomingGroup.rules) {
       if (!incomingRule || typeof incomingRule !== 'object' || !incomingRule.matches) {
         throw new Error(`APP ${incomingApp.id} / ${incomingGroup.name} 存在无效规则，停止发布`);
